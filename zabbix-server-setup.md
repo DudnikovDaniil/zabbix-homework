@@ -1,0 +1,22 @@
+Zabbix Server Installation Commands
+
+sudo docker network create zabbix-net
+
+sudo docker run -d --name zabbix-db --network zabbix-net \
+  -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix123 \
+  -e POSTGRES_DB=zabbix -v zabbix_db:/var/lib/postgresql/data \
+  postgres:15-alpine
+
+sudo docker run -d --name zabbix-server --network zabbix-net \
+  -e DB_SERVER_HOST=zabbix-db -e POSTGRES_USER=zabbix \
+  -e POSTGRES_PASSWORD=zabbix123 -e POSTGRES_DB=zabbix \
+  -p 10051:10051 zabbix/zabbix-server-pgsql:alpine-6.4-latest
+
+sudo docker run -d --name zabbix-web --network zabbix-net \
+  -e DB_SERVER_HOST=zabbix-db -e POSTGRES_USER=zabbix \
+  -e POSTGRES_PASSWORD=zabbix123 -e POSTGRES_DB=zabbix \
+  -e ZBX_SERVER_HOST=zabbix-server -e PHP_TZ=Europe/Moscow \
+  -p 8080:8080 zabbix/zabbix-web-nginx-pgsql:alpine-6.4-latest
+
+sudo docker ps
+curl -I http://localhost:8080
